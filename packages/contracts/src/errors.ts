@@ -7,6 +7,9 @@ export const ERROR_CATALOG = {
   'forbidden': { status: 403, title: 'Access denied' },
   'not-found': { status: 404, title: 'Resource not found' },
   'conflict': { status: 409, title: 'Conflicting state' },
+  'window-closed': { status: 409, title: 'Readings are not accepted today' },
+  'period-not-ready': { status: 409, title: 'The period cannot be closed yet' },
+  'reading-below-previous': { status: 422, title: 'The reading is lower than the previous one' },
   'payload-too-large': { status: 413, title: 'Request is too large' },
   'statement-invalid': { status: 422, title: 'Bank statement cannot be parsed' },
   'internal': { status: 500, title: 'Unexpected error' },
@@ -29,6 +32,8 @@ export const problemSchema = z.object({
   requestId: z.string().min(1),
   /** Field errors of a rejected form. */
   fields: z.array(z.object({ path: z.string(), code: z.string() })).optional(),
+  /** What keeps a period from being closed. */
+  blockers: z.array(z.string()).optional(),
   /** Statement parsing errors, one per rejected line. */
   lines: z.array(z.object({ line: z.int().positive(), reason: z.string() })).optional(),
 })

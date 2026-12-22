@@ -18,8 +18,11 @@
     "mutation": "stryker run && node scripts/mutation-score.ts"
   },
   "devDependencies": {
+    "@kvartplata/api": "workspace:1.0.0",
     "@kvartplata/contracts": "workspace:1.0.0",
+    "@kvartplata/db": "workspace:1.0.0",
     "@kvartplata/domain": "workspace:1.0.0",
+    "@kvartplata/worker": "workspace:1.0.0",
     "@stryker-mutator/core": "10.2.0",
     "@stryker-mutator/vitest-runner": "10.2.0",
     "@types/node": "24.19.5",
@@ -27,6 +30,7 @@
     "eslint": "10.17.0",
     "fast-check": "5.0.1",
     "globals": "17.15.1",
+    "pino": "10.4.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
     "vitest": "5.1.2"

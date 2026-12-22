@@ -78,7 +78,7 @@ const forbidImports = (regex, message) => [
 ]
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/.next/**', 'coverage/**', 'reports/**', '.stryker-tmp/**', '.local/**'] },
+  { ignores: ['**/node_modules/**', '.claude/**', '**/dist/**', '**/.next/**', 'coverage/**', 'reports/**', '.stryker-tmp/**', '.local/**'] },
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
   {
@@ -116,7 +116,13 @@ export default tseslint.config(
   },
   {
     files: ['apps/api/**'],
-    rules: { 'no-restricted-imports': forbidImports('^@kvartplata/worker(/|$)', 'api must not import worker.') },
+    rules: {
+      // Nest modules and controllers are classes that only carry decorators, and its option types
+      // are classes that are written as plain objects.
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
+      'no-restricted-imports': forbidImports('^@kvartplata/worker(/|$)', 'api must not import worker.'),
+    },
   },
   {
     files: ['apps/worker/**'],

@@ -16,15 +16,28 @@ function operation(operationId: string, route: RouteContract): object {
       ...(schema && { content: { 'application/json': { schema: jsonSchema(schema) } } }),
     },
   }
+  // Several problems share a status; the answer for it names all of them.
+  const titles = new Map<number, string[]>()
   for (const code of route.errors) {
-    responses[String(ERROR_CATALOG[code].status)] = {
-      description: ERROR_CATALOG[code].title,
+    const { status: failure, title } = ERROR_CATALOG[code]
+    titles.set(failure, [...(titles.get(failure) ?? []), title])
+  }
+  for (const [failure, list] of titles) {
+    responses[String(failure)] = {
+      description: list.join('; '),
       content: { [PROBLEM_CONTENT_TYPE]: { schema: jsonSchema(problemSchema) } },
     }
   }
+  const parameters = Object.entries(route.params?.shape ?? {}).map(([name, value]) => ({
+    name,
+    in: 'path',
+    required: true,
+    schema: jsonSchema(value as z.ZodType),
+  }))
   return {
     operationId,
     summary: route.summary,
+    ...(parameters.length > 0 && { parameters }),
     ...(route.body && {
       requestBody: {
         required: true,

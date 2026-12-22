@@ -15,6 +15,13 @@
       "when": 1797941766977,
       "tag": "0001_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797943215257,
+      "tag": "0002_jobs",
+      "breakpoints": true
     }
   ]
 }

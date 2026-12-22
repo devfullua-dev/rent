@@ -9,8 +9,8 @@ export interface Database {
   close: () => Promise<void>
 }
 
-export function openDatabase(url: string, onError: (error: Error) => void): Database {
-  const pool = new Pool({ connectionString: url, max: 10 })
+export function openDatabase(url: string, onError: (error: Error) => void, max = 10): Database {
+  const pool = new Pool({ connectionString: url, max })
   // An idle connection dropped by the server must not bring the process down.
   pool.on('error', onError)
   return { db: drizzle(pool, { schema }), close: () => pool.end() }

@@ -3,7 +3,7 @@ import type { StatementError } from '@kvartplata/domain'
 /** An expected refusal; the API turns the code into the matching problem. */
 export class RepositoryError extends Error {
   override name = 'RepositoryError'
-  readonly code: 'not-found' | 'conflict' | 'invalid'
+  readonly code: 'not-found' | 'conflict' | 'invalid' | 'forbidden'
   /** What blocks a close, or which statement lines are wrong. */
   readonly details: readonly string[]
   readonly lines: readonly StatementError[]

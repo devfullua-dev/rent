@@ -35,3 +35,13 @@ export const reversalShape = (amount: AnyPgColumn, reverses: AnyPgColumn, why: A
 
 // The table holds one row.
 export const singleRow = (column: AnyPgColumn): SQL => sql`${column} = 1`
+
+export const uploadStatus = (column: AnyPgColumn): SQL =>
+  sql`${column} in ('pending', 'processed', 'failed')`
+
+// At most one unfinished job per key: asking twice for the same work queues it once.
+export const unfinished = (finishedAt: AnyPgColumn, failedAt: AnyPgColumn): SQL =>
+  sql`${finishedAt} is null and ${failedAt} is null`
+
+// A counter raised by the database itself, so that concurrent runs cannot lose a count.
+export const plusOne = (column: AnyPgColumn): SQL => sql`${column} + 1`

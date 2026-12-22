@@ -2,5 +2,19 @@
   "name": "@kvartplata/worker",
   "version": "1.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "start": "node src/main.ts"
+  },
+  "dependencies": {
+    "@kvartplata/contracts": "workspace:1.0.0",
+    "@kvartplata/db": "workspace:1.0.0",
+    "@kvartplata/domain": "workspace:1.0.0",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  }
 }

@@ -7,6 +7,7 @@ import {
   monthsBetween,
   requiredEngine,
   type AccountReceipt,
+  type PeriodInput,
 } from '@kvartplata/domain'
 import { and, asc, eq, lt, lte } from 'drizzle-orm'
 import type { Db, Tx } from '../client.ts'
@@ -19,14 +20,16 @@ import {
   periods,
   receiptPayments,
   receipts,
+  statementUploads,
   waterReadings,
 } from '../schema/index.ts'
 import { lockLedger } from '../sql/locks.ts'
 import { causes } from './causes.ts'
 import { found, RepositoryError } from './errors.ts'
-import { inputRevision, loadPeriod, type Loaded } from './inputs.ts'
+import { inputRevision, isOutdated, loadPeriod, type Loaded } from './inputs.ts'
 import { notify } from './notifications.ts'
 import { unallocatedPayments } from './payments.ts'
+import { loadRules } from './rules.ts'
 
 /**
  * Opens every month up to the current one that does not exist yet; `firstMonth` starts an empty
@@ -82,15 +85,17 @@ function withReferences(receipt: AccountReceipt, loaded: Loaded): AccountReceipt
   }
 }
 
-function engineFor({ input }: Loaded): number {
+type EngineRules = Pick<PeriodInput, 'tariffs' | 'readingRules' | 'penaltyRules'>
+
+function engineFor(rules: EngineRules, month: string): number {
   return requiredEngine(
-    [...Object.values(input.tariffs), input.readingRules, input.penaltyRules],
-    input.month,
+    [...Object.values(rules.tariffs), rules.readingRules, rules.penaltyRules],
+    month,
   )
 }
 
 /** Calculates an open month and keeps the result as its draft. Repeating it is harmless. */
-export async function calculatePeriod(db: Db, month: string, now: Date): Promise<void> {
+export async function calculatePeriod(db: Db | Tx, month: string, now: Date): Promise<void> {
   await db.transaction(async (tx) => {
     await lockLedger(tx, 'exclusive')
     const period = await periodOf(tx, month)
@@ -123,11 +128,12 @@ export type Blocker =
   | 'previous-open'
   | 'pending-readings'
   | 'unallocated-payments'
+  | 'unprocessed-statements'
   | 'no-draft'
   | 'draft-outdated'
   | 'engine-outdated'
 
-async function blockersOf(tx: Tx, month: string, now: Date, loaded: Loaded): Promise<Blocker[]> {
+async function blockersOf(tx: Tx, month: string, now: Date, engine: number): Promise<Blocker[]> {
   const blockers: Blocker[] = []
   if (kyivDate(now) <= lastDay(month)) blockers.push('month-not-over')
   if (await previousOpen(tx, month)) blockers.push('previous-open')
@@ -140,11 +146,17 @@ async function blockersOf(tx: Tx, month: string, now: Date, loaded: Loaded): Pro
   if (queue.some((payment) => payment.paidOn <= lastDay(month))) {
     blockers.push('unallocated-payments')
   }
+  // A file that waits for a worker may hold payments of this month.
+  const waiting = await tx
+    .select({ id: statementUploads.id })
+    .from(statementUploads)
+    .where(eq(statementUploads.status, 'pending'))
+  if (waiting.length > 0) blockers.push('unprocessed-statements')
   const [draft] = await tx.select().from(periodDrafts).where(eq(periodDrafts.month, month))
   if (!draft) blockers.push('no-draft')
   else {
-    if (draft.inputRevision !== (await inputRevision(tx, month))) blockers.push('draft-outdated')
-    if (draft.engineVersion < engineFor(loaded)) blockers.push('engine-outdated')
+    if (await isOutdated(tx, month, draft.inputRevision)) blockers.push('draft-outdated')
+    if (draft.engineVersion < engine) blockers.push('engine-outdated')
   }
   return blockers
 }
@@ -154,8 +166,16 @@ export async function closingBlockers(db: Db, month: string, now: Date): Promise
   return db.transaction(async (tx) => {
     await lockLedger(tx, 'exclusive')
     await periodOf(tx, month)
-    return blockersOf(tx, month, now, await loadPeriod(tx, month))
+    return blockersOf(tx, month, now, engineFor(await loadRules(tx), month))
   })
+}
+
+/**
+ * The same for showing: takes no locks, so the answer is as old as the snapshot of `tx`. Closing
+ * checks again.
+ */
+export async function readBlockers(tx: Tx, month: string, now: Date): Promise<Blocker[]> {
+  return blockersOf(tx, month, now, engineFor(await loadRules(tx), month))
 }
 
 /**
@@ -172,7 +192,8 @@ export async function closePeriod(
     const period = await periodOf(tx, month)
     if (period.status === 'closed') return
     const loaded = await loadPeriod(tx, month)
-    const blockers = await blockersOf(tx, month, now, loaded)
+    const engineVersion = engineFor(loaded.input, month)
+    const blockers = await blockersOf(tx, month, now, engineVersion)
     if (blockers.length > 0) {
       throw new RepositoryError('conflict', 'the period cannot be closed', blockers)
     }
@@ -181,7 +202,6 @@ export async function closePeriod(
       .from(draftReceipts)
       .where(eq(draftReceipts.month, month))
       .orderBy(asc(draftReceipts.accountId))
-    const engineVersion = engineFor(loaded)
     const idOf = (accountId: string): string => deriveId('receipt', month, accountId)
     if (drafts.length > 0) {
       await tx.insert(receipts).values(

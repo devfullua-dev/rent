@@ -30,3 +30,13 @@ export async function deadlockCount(db: Db): Promise<number> {
 export async function flushStatistics(db: Db): Promise<void> {
   await db.execute(sql`select pg_stat_force_next_flush()`)
 }
+
+/** How many sessions of this database wait for an advisory lock: a test waits for a rival. */
+export async function waitingWriters(db: Db): Promise<number> {
+  const result = await db.execute(
+    sql`select count(*) as waiting from pg_locks
+      where locktype = 'advisory' and not granted
+      and database = (select oid from pg_database where datname = current_database())`,
+  )
+  return Number(result.rows[0]?.waiting)
+}

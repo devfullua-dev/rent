@@ -25,8 +25,8 @@ interface Allocation {
 }
 
 /** Writes allocations and tells each owner, once per allocation, that money arrived. */
-async function allocate(tx: Tx, rows: readonly Allocation[], now: Date): Promise<void> {
-  if (rows.length === 0) return
+async function allocate(tx: Tx, rows: readonly Allocation[], now: Date): Promise<string[]> {
+  if (rows.length === 0) return []
   const values = rows.map((row) => ({
     id: deriveId('allocation', row.idempotencyKey),
     createdAt: now,
@@ -50,11 +50,14 @@ async function allocate(tx: Tx, rows: readonly Allocation[], now: Date): Promise
       })),
     now,
   )
+  return values.map((row) => row.id)
 }
 
 export interface ImportResult {
   statementId: string
   added: number
+  /** Allocations made now, each of which told its owner once. */
+  allocationIds: string[]
   duplicates: number
   /** New payments whose account a person has to choose. */
   unrecognised: number
@@ -97,7 +100,7 @@ async function insertPayment(
  * later, adds no payment twice: the bank reference is unique in the database.
  */
 export async function importStatement(
-  db: Db,
+  db: Db | Tx,
   input: { text: string; userId: string; now: Date },
 ): Promise<ImportResult> {
   const { text, userId, now } = input
@@ -122,7 +125,13 @@ export async function importStatement(
     const numbers = new Map(
       (await tx.select().from(accounts)).map((account) => [account.number, account.id]),
     )
-    const result = { statementId, added: 0, duplicates: 0, unrecognised: 0 }
+    const result: ImportResult = {
+      statementId,
+      added: 0,
+      allocationIds: [],
+      duplicates: 0,
+      unrecognised: 0,
+    }
     const errors: StatementError[] = []
     const allocations: Allocation[] = []
     // One order of references for every file, so overlapping uploads cannot deadlock.
@@ -157,7 +166,7 @@ export async function importStatement(
       // Throwing rolls the whole file back.
       throw new RepositoryError('invalid', 'the statement cannot be read', [], errors)
     }
-    await allocate(tx, allocations, now)
+    result.allocationIds = await allocate(tx, allocations, now)
     return result
   })
 }

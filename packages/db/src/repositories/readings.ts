@@ -19,6 +19,7 @@ import {
   type MeterRow,
   type ReadingRow,
 } from './meters.ts'
+import { holdersOn } from './views-account.ts'
 import { loadRules, type Rules } from './rules.ts'
 
 export interface Submission {
@@ -171,6 +172,31 @@ async function loadBatch(tx: Tx, submissions: readonly Submission[], now: Date):
 }
 
 /**
+ * Anything new needs the apartment to be the sender's today; what someone sent before stays
+ * theirs to repeat.
+ */
+async function assertHolders(
+  tx: Tx,
+  { byKey, meters, now }: Batch,
+  submissions: readonly Submission[],
+): Promise<void> {
+  const fresh = submissions.filter((item) => {
+    const sent = byKey.get(item.idempotencyKey)
+    return sent?.meterId !== item.meterId || sent.submittedBy !== item.userId
+  })
+  if (fresh.length === 0) return
+  const apartmentOf = new Map(meters.map((meter) => [meter.id, meter.apartmentId]))
+  const holders = await holdersOn(tx, [...new Set(apartmentOf.values())], kyivDate(now))
+  for (const { meterId, userId } of fresh) {
+    const apartment = apartmentOf.get(meterId)
+    if (apartment === undefined) throw new RepositoryError('not-found', 'meter does not exist')
+    if (holders.get(apartment)?.userId !== userId) {
+      throw new RepositoryError('forbidden', 'the apartment is not yours')
+    }
+  }
+}
+
+/**
  * Takes readings of the current window, all or none. A consumption far above the average waits
  * for a manager.
  */
@@ -178,11 +204,14 @@ export async function submitWaterReadings(
   db: Db,
   submissions: readonly Submission[],
   now: Date,
+  options: { holderOnly?: boolean } = {},
 ): Promise<SubmittedReading[]> {
   if (submissions.length === 0) return []
   return db.transaction(async (tx) => {
     await lockLedger(tx, 'shared')
     const batch = await loadBatch(tx, submissions, now)
+    // Checked under the locks of the apartments, so an owner change cannot slip in between.
+    if (options.holderOnly === true) await assertHolders(tx, batch, submissions)
     const written: ReadingRow[] = []
     const results = submissions.map((submission) => {
       const { reading, fresh } = submit(batch, submission)

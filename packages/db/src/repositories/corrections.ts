@@ -234,6 +234,8 @@ export async function moveOwnership(
       (before ? validFrom > before.validFrom : validFrom <= start) &&
       (!after || validFrom < after.validFrom)
     if (!fits) throw new RepositoryError('conflict', 'the date would leave a day without its owner')
+    // As replaced under the lock: a concurrent move may have changed what was read before it.
+    subject.details.previousFrom = found(owners[index], 'account').validFrom
     await tx.update(accounts).set({ validFrom }).where(eq(accounts.id, accountId))
   })
 }

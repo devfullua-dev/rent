@@ -85,6 +85,11 @@ export async function inputRevision(db: Db | Tx, month: string): Promise<number>
   return row?.changes ?? 0
 }
 
+/** A draft made at another revision no longer matches the data: it has to be calculated again. */
+export async function isOutdated(db: Db | Tx, month: string, revision: number): Promise<boolean> {
+  return revision !== (await inputRevision(db, month))
+}
+
 export async function loadPeriod(db: Db | Tx, month: string): Promise<Loaded> {
   const rows = await readRows(db, month)
   const firstMonth = found(rows.periods[0], 'period').month
