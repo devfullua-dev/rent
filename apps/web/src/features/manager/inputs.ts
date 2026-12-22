@@ -28,6 +28,12 @@ export const replaceMeterInput = (data: FormData) => ({
   initialValue: volume(data, 'initialValue'),
 })
 
+export const installHeatMeterInput = (data: FormData) => ({
+  apartmentId: filled(data, 'apartmentId'),
+  serial: filled(data, 'serial'),
+  initialValue: volume(data, 'initialValue'),
+})
+
 export const saveHeatInput = (data: FormData) => ({
   month: filled(data, 'month'),
   consumption: volume(data, 'consumption'),

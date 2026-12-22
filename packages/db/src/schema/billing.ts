@@ -73,6 +73,24 @@ export const receiptPayments = pgTable('receipt_payments', {
     .references(() => receipts.id),
 })
 
+/**
+ * Heat of a house bill that the last calculation could not share out, for the manager. A result
+ * of calculating, not an input: it makes no draft stale.
+ */
+export const heatShortfalls = pgTable(
+  'heat_shortfalls',
+  {
+    month: month('month')
+      .notNull()
+      .references(() => periods.month),
+    houseId: uuid('house_id')
+      .notNull()
+      .references(() => houses.id),
+    amount: money('amount').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.month, table.houseId] })],
+)
+
 /** Why something that may already be billed was changed. */
 export const corrections = pgTable('corrections', {
   id: id(),

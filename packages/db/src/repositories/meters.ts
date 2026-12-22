@@ -1,4 +1,10 @@
-import { assertNotBelow, measuredVolume, monthsBetween, type WaterHistory } from '@kvartplata/domain'
+import {
+  assertNotBelow,
+  measuredVolume,
+  monthOf,
+  monthsBetween,
+  type WaterHistory,
+} from '@kvartplata/domain'
 import type { waterMeters, waterReadings } from '../schema/index.ts'
 
 export type MeterRow = typeof waterMeters.$inferSelect
@@ -33,9 +39,12 @@ export function waterHistory(
       counted.set(reading.month, { index, version: reading.version, value: reading.value })
     }
   }
+  // A heat meter appears in the middle of the history: nothing is measured, or shared out, before.
+  const [oldest] = chain
+  const installed = oldest?.service === 'heat' ? monthOf(oldest.installedOn) : firstMonth
   return {
     baseline: 0,
-    months: monthsBetween(firstMonth, lastMonth).map((month) => {
+    months: monthsBetween(installed > firstMonth ? installed : firstMonth, lastMonth).map((month) => {
       const reading = counted.get(month)
       return {
         month,

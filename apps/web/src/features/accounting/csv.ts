@@ -35,6 +35,7 @@ const KNOWN = [
   'charge/heat/service',
   'charge/water_cold/true-up',
   'charge/water_hot/true-up',
+  'charge/heat/true-up',
   'penalty//',
   'recalculation//',
 ]

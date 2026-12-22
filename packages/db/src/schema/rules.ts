@@ -1,4 +1,4 @@
-import { integer, pgTable, primaryKey, text } from 'drizzle-orm/pg-core'
+import { boolean, integer, pgTable, primaryKey, text } from 'drizzle-orm/pg-core'
 import { localDate, money, requiredEngine, validFrom } from './columns.ts'
 
 /** Kopiykas per unit of a service from a date on. */
@@ -28,6 +28,18 @@ export const penaltyRules = pgTable('penalty_rules', {
   /** Millionths of the overdue debt per day. */
   dailyRate: integer('daily_rate').notNull(),
   overdueDay: integer('overdue_day').notNull(),
+  /** The penalty of one period's debt stops at this share of it; `null` for no limit. */
+  capPercent: integer('cap_percent'),
+  requiredEngine: requiredEngine(),
+})
+
+/** How services are billed from a date on. */
+export const billingRules = pgTable('billing_rules', {
+  validFrom: validFrom().primaryKey(),
+  /** Maintenance of a smaller apartment is billed as of this area, hundredths of m². */
+  minMaintenanceArea: integer('min_maintenance_area').notNull(),
+  /** Whether an apartment with its own heat meter pays by it. */
+  individualHeat: boolean('individual_heat').notNull(),
   requiredEngine: requiredEngine(),
 })
 

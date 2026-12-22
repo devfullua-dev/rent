@@ -16,6 +16,7 @@ export function MetersSection(props: {
   const { window: period, meters } = props.answer
   const numbers = new Map(props.accounts.map((account) => [account.accountId, account.number]))
   const dates = { from: format.date(period.from), to: format.date(period.to) }
+  const heat = meters.some((meter) => meter.service === 'heat')
   return (
     <section aria-labelledby="readings-title">
       <h2 id="readings-title">{t('account.readings')}</h2>
@@ -28,8 +29,8 @@ export function MetersSection(props: {
           columns={[
             { label: t('account.meter') },
             { label: t('account.number') },
-            { label: t('account.meter.previous'), numeric: true },
-            { label: t('account.meter.current'), numeric: true },
+            { label: t(heat ? 'account.meter.previous-mixed' : 'account.meter.previous'), numeric: true },
+            { label: t(heat ? 'account.meter.current-mixed' : 'account.meter.current'), numeric: true },
             { label: t('account.meter.status') },
           ]}
         >
@@ -69,7 +70,10 @@ export function MetersSection(props: {
               meterId={meter.meterId}
               idempotencyKey={randomUUID()}
               formName={t('account.reading.form', values)}
-              fieldLabel={t('account.reading.value', values)}
+              fieldLabel={t(
+                meter.service === 'heat' ? 'account.reading.value-heat' : 'account.reading.value',
+                values,
+              )}
               submitLabel={t('account.reading.send')}
             />
           )

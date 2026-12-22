@@ -7,6 +7,7 @@ import { CorrectionForms } from '../../../src/features/manager/correction-forms.
 import { CorrectionList } from '../../../src/features/manager/correction-list.tsx'
 import { Heat } from '../../../src/features/manager/heat.tsx'
 import { HouseSwitcher } from '../../../src/features/manager/house-switcher.tsx'
+import { HeatMeterInstallation } from '../../../src/features/manager/heat-meter.tsx'
 import { MeterReplacement } from '../../../src/features/manager/meter-replacement.tsx'
 import { read } from '../../../src/server/api.ts'
 import { readCached, tags } from '../../../src/server/cache.ts'
@@ -40,6 +41,7 @@ export default async function HousePage(props: {
       <Anomalies houseId={houseId} anomalies={anomalies} />
       <Apartments house={house} />
       <MeterReplacement house={house} />
+      <HeatMeterInstallation house={house} />
       <Heat houseId={houseId} readings={readings} />
       <CorrectionForms house={house} heat={readings} />
       <CorrectionList house={house} corrections={corrections} />

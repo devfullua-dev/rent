@@ -62,6 +62,16 @@ export async function replaceMeter(_: FormState, data: FormData): Promise<FormSt
   })
 }
 
+export async function installHeatMeter(_: FormState, data: FormData): Promise<FormState> {
+  return change(data, {
+    route: 'installHeatMeter',
+    form: FORMS.installHeatMeter,
+    params: () => ({ apartmentId: text(data, 'apartmentId') }),
+    tags: (houseId) => [tags.house(houseId)],
+    notice: 'notice.manager-heat-meter-installed',
+  })
+}
+
 export async function saveHeat(_: FormState, data: FormData): Promise<FormState> {
   return change(data, {
     route: 'saveHeat',

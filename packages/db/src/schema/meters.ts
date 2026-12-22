@@ -3,7 +3,7 @@ import { activeMeter, finalNotBelowInitial, readingStatus, waterService } from '
 import { id, instant, localDate, month } from './columns.ts'
 import { apartments, houses, users } from './people.ts'
 
-/** Volumes are thousandths of m³. */
+/** Water and individual heat meters; values are thousandths of m³ or of Gcal. */
 export const waterMeters = pgTable(
   'water_meters',
   {
@@ -11,7 +11,7 @@ export const waterMeters = pgTable(
     apartmentId: uuid('apartment_id')
       .notNull()
       .references(() => apartments.id),
-    service: text('service', { enum: ['water_cold', 'water_hot'] }).notNull(),
+    service: text('service', { enum: ['water_cold', 'water_hot', 'heat'] }).notNull(),
     serial: text('serial').notNull().unique(),
     installedOn: localDate('installed_on').notNull(),
     initialValue: integer('initial_value').notNull(),

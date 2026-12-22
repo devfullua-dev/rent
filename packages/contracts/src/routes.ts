@@ -19,6 +19,7 @@ import {
 import type { ErrorCode } from './errors.ts'
 import {
   anomalyListSchema,
+  apartmentParamsSchema,
   changeOwnerSchema,
   correctFactsSchema,
   correctHeatSchema,
@@ -29,6 +30,7 @@ import {
   houseDetailsSchema,
   houseListSchema,
   houseParamsSchema,
+  installHeatMeterSchema,
   meterParamsSchema,
   moveOwnershipSchema,
   readingDecisionSchema,
@@ -229,6 +231,16 @@ export const ROUTES = {
     access: MANAGER,
     params: meterParamsSchema,
     body: replaceMeterSchema,
+    response: { status: 201, schema: createdSchema },
+    errors: WRITE,
+  },
+  installHeatMeter: {
+    method: 'post',
+    path: '/apartments/{apartmentId}/heat-meter',
+    summary: 'Install an individual heat meter',
+    access: MANAGER,
+    params: apartmentParamsSchema,
+    body: installHeatMeterSchema,
     response: { status: 201, schema: createdSchema },
     errors: WRITE,
   },

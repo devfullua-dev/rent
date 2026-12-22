@@ -10,7 +10,7 @@ export const roleValues = (column: AnyPgColumn): SQL =>
   sql`${column} in ('owner', 'manager', 'accountant')`
 export const localeValues = (column: AnyPgColumn): SQL => sql`${column} in ('uk', 'en')`
 export const waterService = (column: AnyPgColumn): SQL =>
-  sql`${column} in ('water_cold', 'water_hot')`
+  sql`${column} in ('water_cold', 'water_hot', 'heat')`
 export const readingStatus = (column: AnyPgColumn): SQL =>
   sql`${column} in ('accepted', 'pending', 'rejected')`
 export const periodStatus = (column: AnyPgColumn): SQL => sql`${column} in ('open', 'closed')`

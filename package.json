@@ -17,6 +17,7 @@
     "test": "vitest run --coverage",
     "mutation": "stryker run && node scripts/mutation-score.ts",
     "bench": "node bench/main.ts",
+    "upgrade-check": "node scripts/upgrade-check.ts",
     "e2e": "docker compose -f compose.yaml -f infra/compose.e2e.yaml down --volumes && docker compose -f compose.yaml -f infra/compose.e2e.yaml up --build --wait && playwright test"
   },
   "devDependencies": {

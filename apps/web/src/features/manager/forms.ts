@@ -1,5 +1,7 @@
 /** One definition per form: what is checked and how it is read from the page. */
 import {
+  apartmentParamsSchema,
+  installHeatMeterSchema,
   changeOwnerSchema,
   correctFactsSchema,
   correctHeatSchema,
@@ -29,6 +31,10 @@ export const FORMS = {
   replaceMeter: {
     schema: meterParamsSchema.extend(replaceMeterSchema.shape),
     input: inputs.replaceMeterInput,
+  },
+  installHeatMeter: {
+    schema: apartmentParamsSchema.extend(installHeatMeterSchema.shape),
+    input: inputs.installHeatMeterInput,
   },
   saveHeat: { schema: saveHeatSchema, input: inputs.saveHeatInput },
   correctReading: { schema: correctReadingSchema, input: inputs.correctReadingInput },

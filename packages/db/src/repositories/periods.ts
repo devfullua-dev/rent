@@ -6,6 +6,7 @@ import {
   monthOf,
   monthsBetween,
   requiredEngine,
+  stageTwo,
   type AccountReceipt,
   type PeriodInput,
 } from '@kvartplata/domain'
@@ -16,6 +17,7 @@ import {
   accounts,
   appliedCorrections,
   draftReceipts,
+  heatShortfalls,
   periodDrafts,
   periods,
   receiptPayments,
@@ -29,7 +31,7 @@ import { found, RepositoryError } from './errors.ts'
 import { inputRevision, isOutdated, loadPeriod, type Loaded } from './inputs.ts'
 import { notify } from './notifications.ts'
 import { unallocatedPayments } from './payments.ts'
-import { loadRules } from './rules.ts'
+import { loadRules, type Rules } from './rules.ts'
 
 /**
  * Opens every month up to the current one that does not exist yet; `firstMonth` starts an empty
@@ -85,11 +87,17 @@ function withReferences(receipt: AccountReceipt, loaded: Loaded): AccountReceipt
   }
 }
 
-type EngineRules = Pick<PeriodInput, 'tariffs' | 'readingRules' | 'penaltyRules'>
+type EngineRules = Pick<PeriodInput, 'tariffs' | 'readingRules' | 'penaltyRules'> &
+  Pick<Rules, 'billingRules'>
 
 function engineFor(rules: EngineRules, month: string): number {
   return requiredEngine(
-    [...Object.values(rules.tariffs), rules.readingRules, rules.penaltyRules],
+    [
+      ...Object.values(rules.tariffs),
+      rules.readingRules,
+      rules.penaltyRules,
+      rules.billingRules,
+    ],
     month,
   )
 }
@@ -104,8 +112,9 @@ export async function calculatePeriod(db: Db | Tx, month: string, now: Date): Pr
       throw new RepositoryError('conflict', 'an earlier period is still open', ['previous-open'])
     }
     const loaded = await loadPeriod(tx, month)
-    const calculated = calculatePeriodReceipts(loaded.input).receipts.map((receipt) =>
-      withReferences(receipt, loaded),
+    const { calculators, shortfalls } = stageTwo(loaded.heat)
+    const calculated = calculatePeriodReceipts(loaded.input, calculators).receipts.map(
+      (receipt) => withReferences(receipt, loaded),
     )
     const draft = {
       engineVersion: ENGINE_VERSION,
@@ -120,6 +129,10 @@ export async function calculatePeriod(db: Db | Tx, month: string, now: Date): Pr
     if (calculated.length > 0) {
       await tx.insert(draftReceipts).values(calculated.map((receipt) => ({ month, ...receipt })))
     }
+    // All of them: a later reading can change what an earlier month could share.
+    const undistributed = shortfalls()
+    await tx.delete(heatShortfalls)
+    if (undistributed.length > 0) await tx.insert(heatShortfalls).values(undistributed)
   })
 }
 
@@ -192,7 +205,7 @@ export async function closePeriod(
     const period = await periodOf(tx, month)
     if (period.status === 'closed') return
     const loaded = await loadPeriod(tx, month)
-    const engineVersion = engineFor(loaded.input, month)
+    const engineVersion = engineFor(loaded.rows.rules, month)
     const blockers = await blockersOf(tx, month, now, engineVersion)
     if (blockers.length > 0) {
       throw new RepositoryError('conflict', 'the period cannot be closed', blockers)

@@ -1,8 +1,12 @@
 import {
+  firstDay,
   heatKey,
   lastDay,
+  monthOf,
+  nextMonth,
   type AccountPayment,
   type Apartment,
+  type IndividualHeat,
   type PeriodInput,
 } from '@kvartplata/domain'
 import { asc, count, isNull, lt, lte, or } from 'drizzle-orm'
@@ -24,7 +28,7 @@ import {
   waterReadings,
 } from '../schema/index.ts'
 import { found } from './errors.ts'
-import { waterHistory } from './meters.ts'
+import { meterChain, waterHistory } from './meters.ts'
 import { loadRules } from './rules.ts'
 
 export type CorrectionRow = typeof corrections.$inferSelect
@@ -73,6 +77,8 @@ async function readRows(db: Db | Tx, month: string) {
 
 export interface Loaded {
   input: PeriodInput
+  /** What the calculations since stage two need besides the input. */
+  heat: IndividualHeat
   rows: Awaited<ReturnType<typeof readRows>>
 }
 
@@ -137,6 +143,18 @@ export async function loadPeriod(db: Db | Tx, month: string): Promise<Loaded> {
     }
   })
 
+  const heatMeters: IndividualHeat['meters'] = new Map(
+    rows.apartments.flatMap((row) => {
+      const chain = meters.get(`${row.id}/heat`) ?? []
+      const [oldest] = meterChain(chain)
+      if (!oldest) return []
+      const installed = monthOf(oldest.installedOn)
+      const history = waterHistory(chain, readings.get(`${row.id}/heat`) ?? [], firstMonth, month)
+      const whole = oldest.installedOn === firstDay(installed)
+      return [[row.id, { meteredFrom: whole ? installed : nextMonth(installed), history }]]
+    }),
+  )
+
   const paymentOf = new Map(rows.payments.map((row) => [row.id, row]))
   const counted = new Set(rows.counted.map((row) => row.allocationId))
   const money = new Map<string, AccountPayment[]>()
@@ -172,6 +190,13 @@ export async function loadPeriod(db: Db | Tx, month: string): Promise<Loaded> {
         total,
       })),
       payments: money,
+    },
+    heat: {
+      billingRules: rows.rules.billingRules,
+      readingRules: rows.rules.readingRules,
+      meters: heatMeters,
+      houseOf: new Map(rows.apartments.map((row) => [row.id, row.houseId])),
+      month,
     },
     rows,
   }

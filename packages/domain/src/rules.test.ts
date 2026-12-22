@@ -4,7 +4,7 @@ import { ENGINE_VERSION, requiredEngine, ruleAt, valueAt, type Dated } from './r
 const rules: Dated<number>[] = [
   { validFrom: '2027-03-10', requiredEngine: 1, value: 2 },
   { validFrom: '2027-01-01', requiredEngine: 1, value: 1 },
-  { validFrom: '2027-10-01', requiredEngine: 2, value: 3 },
+  { validFrom: '2027-10-01', requiredEngine: 3, value: 3 },
 ]
 
 describe('dated rules', () => {
@@ -23,13 +23,13 @@ describe('dated rules', () => {
   })
 
   it('refuses a rule newer than the engine', () => {
-    expect(ENGINE_VERSION).toBe(1)
+    expect(ENGINE_VERSION).toBe(2)
     expect(() => valueAt(rules, '2027-10-01', 'x')).toThrow('engine-outdated')
   })
 
   it('tells which engine a month needs', () => {
     expect(requiredEngine([rules], '2027-09')).toBe(1)
-    expect(requiredEngine([rules], '2027-10')).toBe(2)
+    expect(requiredEngine([rules], '2027-10')).toBe(3)
     expect(requiredEngine([rules], '2026-01')).toBe(1)
     const late: Dated<number>[] = [{ validFrom: '2027-09-30', requiredEngine: 3, value: 0 }]
     expect(requiredEngine([[], late], '2027-09')).toBe(3)

@@ -1,0 +1,19 @@
+# For `pnpm upgrade-check` only: images per version and a port of each API copy, so that requests
+# reach both versions for sure. The image names come from the script's env file.
+services:
+  setup:
+    image: ${UPGRADE_SERVER_IMAGE}
+  api-1:
+    image: ${UPGRADE_SERVER_IMAGE}
+    ports:
+      - "127.0.0.1:3011:3001"
+  api-2:
+    image: ${UPGRADE_SERVER_IMAGE}
+    ports:
+      - "127.0.0.1:3012:3001"
+  worker-1:
+    image: ${UPGRADE_SERVER_IMAGE}
+  worker-2:
+    image: ${UPGRADE_SERVER_IMAGE}
+  web:
+    image: ${UPGRADE_WEB_IMAGE}

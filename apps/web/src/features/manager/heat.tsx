@@ -15,6 +15,7 @@ export async function Heat({
   const { t, format } = await ui()
   const open = readings.filter((reading) => !reading.closed)
   const save = t('manager.heat.form')
+  const unshared = readings.some((reading) => reading.undistributed !== undefined)
   return (
     <section aria-labelledby="heat-title">
       <h2 id="heat-title">{t('manager.heat.title')}</h2>
@@ -48,6 +49,11 @@ export async function Heat({
               {t('manager.heat.column')}
             </th>
             <th scope="col">{t('manager.heat.status')}</th>
+            {unshared && (
+              <th scope="col" className="num">
+                {t('manager.heat.undistributed')}
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -60,6 +66,11 @@ export async function Heat({
                   : format.volume(reading.consumption)}
               </td>
               <td>{t(reading.closed ? 'manager.heat.closed' : 'manager.heat.open')}</td>
+              {unshared && (
+                <td className="num">
+                  {reading.undistributed !== undefined && format.money(reading.undistributed)}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

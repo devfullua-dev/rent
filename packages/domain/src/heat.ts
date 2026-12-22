@@ -36,23 +36,23 @@ export interface HouseHeat {
   tariffs: Tariffs
 }
 
+export interface AreaShare {
+  month: Month
+  apartments: readonly Apartment[]
+  days: readonly LocalDate[]
+  /** Kopiykas to share. */
+  total: number
+  tariffs: Tariffs
+}
+
 /**
- * The bill is shared by area so that the kopiykas of all apartments add up to it exactly;
+ * The amount is shared by area so that the kopiykas of all apartments add up to it exactly;
  * spare kopiykas go to the largest remainders, ties to the lower apartment number.
  */
-export function heatCharges({
-  month,
-  apartments,
-  consumption,
-  seasons,
-  tariffs,
-}: HouseHeat): ChargeLine[] {
-  const days = heatingDays(month, seasons)
-  if (days.length === 0) return []
-  if (consumption === null) throw new DomainError('no-history', `house heat meter of ${month}`)
+export function shareByArea({ month, apartments, days, total, tariffs }: AreaShare): ChargeLine[] {
   const ordered = [...apartments].sort((a, b) => a.number - b.number)
   const shares = splitExactly(
-    heatBill(consumption, days, tariffs),
+    total,
     ordered.map((apartment) => ({
       key: apartment.id,
       weight: days.reduce((sum, date) => sum + big(factsOn(apartment, date).area), 0n),
@@ -75,4 +75,18 @@ export function heatCharges({
       }),
     )
   })
+}
+
+export function heatCharges({
+  month,
+  apartments,
+  consumption,
+  seasons,
+  tariffs,
+}: HouseHeat): ChargeLine[] {
+  const days = heatingDays(month, seasons)
+  if (days.length === 0) return []
+  if (consumption === null) throw new DomainError('no-history', `house heat meter of ${month}`)
+  const total = heatBill(consumption, days, tariffs)
+  return shareByArea({ month, apartments, days, total, tariffs })
 }

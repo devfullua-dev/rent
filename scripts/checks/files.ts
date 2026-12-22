@@ -11,7 +11,7 @@ const ALLOWED = [
   'docs/adr/[0-9][0-9][0-9][0-9]-*.md',
   '.env.example',
   '{.dockerignore,Dockerfile,compose.yaml,playwright.config.ts}',
-  'infra/{nginx.conf,compose.e2e.yaml,migrate-and-seed.ts}',
+  'infra/{nginx.conf,compose.e2e.yaml,compose.upgrade.yaml,migrate-and-seed.ts}',
   '{e2e,bench}/**/*.ts',
   'scripts/**/*.ts',
   'tests/**/*.integration.test.ts',

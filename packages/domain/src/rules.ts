@@ -3,7 +3,7 @@ import { daysOf } from './calendar.ts'
 import { DomainError } from './errors.ts'
 
 /** The newest rule set this code knows how to apply. */
-export const ENGINE_VERSION = 1
+export const ENGINE_VERSION = 2
 
 /** Any rule that depends on the date is data of this shape. */
 export interface Dated<T> {

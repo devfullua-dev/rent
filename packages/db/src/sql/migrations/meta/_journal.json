@@ -22,6 +22,20 @@
       "when": 1797943215257,
       "tag": "0002_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797955177961,
+      "tag": "0003_kind_dorian_gray",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797955187976,
+      "tag": "0004_stage_two_rules",
+      "breakpoints": true
     }
   ]
 }

@@ -355,5 +355,22 @@
   "reason.invalid-payload": "Завдання пошкоджене.",
   "reason.gave-up": "Кілька спроб не вдалися. Спробуйте ще раз.",
   "period.csv.trueUp": "{service}: донарахування за оцінкою",
-  "period.csv.recalculation": "Перерахунок"
+  "period.csv.recalculation": "Перерахунок",
+  "manager.service.heat": "тепло",
+  "manager.install.title": "Індивідуальний лічильник тепла",
+  "manager.install.apartment": "Квартира з лічильником",
+  "manager.install.serial": "Заводський номер лічильника тепла",
+  "manager.install.initial": "Початкове показання лічильника тепла, Гкал",
+  "manager.install.submit": "Встановити лічильник тепла",
+  "notice.manager-heat-meter-installed": "Лічильник тепла встановлено.",
+  "manager.heat.undistributed": "Не розподілено",
+  "manager.replace.final-mixed": "Кінцеве показання старого, м³ (тепло: Гкал)",
+  "manager.replace.initial-mixed": "Початкове показання нового, м³ (тепло: Гкал)",
+  "manager.anomalies.previous-mixed": "Попереднє, м³ (тепло: Гкал)",
+  "manager.anomalies.value-mixed": "Подане, м³ (тепло: Гкал)",
+  "account.meter.previous-mixed": "Попереднє, м³ (тепло: Гкал)",
+  "account.meter.current-mixed": "Подане, м³ (тепло: Гкал)",
+  "account.reading.value-heat": "Показання, Гкал ({service}, № {serial})",
+  "manager.anomalies.accept-heat": "Прийняти: кв. {apartment}, {service}, {month}, {value} Гкал, подано {time}",
+  "manager.anomalies.reject-heat": "Відхилити: кв. {apartment}, {service}, {month}, {value} Гкал, подано {time}"
 }

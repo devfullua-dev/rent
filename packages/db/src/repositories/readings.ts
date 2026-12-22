@@ -9,7 +9,7 @@ import {
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm'
 import type { Db, Tx } from '../client.ts'
 import { deriveId } from '../ids.ts'
-import { heatReadings, periods, waterMeters, waterReadings } from '../schema/index.ts'
+import { apartments, heatReadings, periods, waterMeters, waterReadings } from '../schema/index.ts'
 import { lockKey, lockKeys, lockLedger } from '../sql/locks.ts'
 import { found, RepositoryError } from './errors.ts'
 import {
@@ -315,6 +315,48 @@ export async function replaceMeter(db: Db, input: Replacement): Promise<string> 
       initialValue,
     })
     return id
+  })
+}
+
+export interface HeatInstallation {
+  apartmentId: string
+  serial: string
+  /** Thousandths of Gcal. */
+  initialValue: number
+  now: Date
+}
+
+/** Gives an apartment its own heat meter; a repeat with the same serial returns the same id. */
+export async function installHeatMeter(db: Db, input: HeatInstallation): Promise<string> {
+  const { apartmentId, serial, initialValue, now } = input
+  if (!Number.isSafeInteger(initialValue) || initialValue < 0) {
+    throw new RepositoryError('invalid', 'the initial value must be a whole non-negative number')
+  }
+  return db.transaction(async (tx) => {
+    await lockLedger(tx, 'shared')
+    const [apartment] = await tx.select().from(apartments).where(eq(apartments.id, apartmentId))
+    found(apartment, 'apartment')
+    await lockKey(tx, `meters:${apartmentId}`)
+    // Nothing is returned when the serial is taken or the apartment has an active heat meter.
+    await tx
+      .insert(waterMeters)
+      .values({
+        id: deriveId('meter', serial),
+        apartmentId,
+        service: 'heat',
+        serial,
+        installedOn: kyivDate(now),
+        initialValue,
+      })
+      .onConflictDoNothing()
+    const [meter] = await tx.select().from(waterMeters).where(eq(waterMeters.serial, serial))
+    if (!meter) throw new RepositoryError('conflict', 'the apartment already has a heat meter')
+    const same =
+      meter.apartmentId === apartmentId &&
+      meter.service === 'heat' &&
+      meter.initialValue === initialValue
+    if (!same) throw new RepositoryError('conflict', 'the serial number is in use')
+    return meter.id
   })
 }
 

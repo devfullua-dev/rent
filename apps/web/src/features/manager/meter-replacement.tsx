@@ -7,6 +7,7 @@ import { choose, meterOptions, type House } from './house-labels.ts'
 export async function MeterReplacement({ house }: { house: House }) {
   const { t, format } = await ui()
   const title = t('manager.replace.title')
+  const heat = house.apartments.some(({ meters }) => meters.some((m) => m.service === 'heat'))
   return (
     <section aria-labelledby="replace-title">
       <h2 id="replace-title">{title}</h2>
@@ -24,12 +25,12 @@ export async function MeterReplacement({ house }: { house: House }) {
         />
         <Field
           name="finalValue"
-          label={t('manager.replace.final')}
+          label={t(heat ? 'manager.replace.final-mixed' : 'manager.replace.final')}
           hint={t('manager.replace.final-hint')}
           inputMode="decimal"
         />
         <Field name="serial" label={t('manager.replace.serial')} autoComplete="off" />
-        <Field name="initialValue" label={t('manager.replace.initial')} inputMode="decimal" />
+        <Field name="initialValue" label={t(heat ? 'manager.replace.initial-mixed' : 'manager.replace.initial')} inputMode="decimal" />
       </ActionForm>
     </section>
   )

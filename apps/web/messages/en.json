@@ -355,5 +355,22 @@
   "reason.invalid-payload": "The task is damaged.",
   "reason.gave-up": "Several attempts failed. Try again.",
   "period.csv.trueUp": "{service}: estimate true-up",
-  "period.csv.recalculation": "Recalculation"
+  "period.csv.recalculation": "Recalculation",
+  "manager.service.heat": "heat",
+  "manager.install.title": "Individual heat meter",
+  "manager.install.apartment": "Apartment with the meter",
+  "manager.install.serial": "Serial number of the heat meter",
+  "manager.install.initial": "Initial value of the heat meter, Gcal",
+  "manager.install.submit": "Install heat meter",
+  "notice.manager-heat-meter-installed": "The heat meter is installed.",
+  "manager.heat.undistributed": "Not shared out",
+  "manager.replace.final-mixed": "Final value of the old meter, m³ (heat: Gcal)",
+  "manager.replace.initial-mixed": "Initial value of the new meter, m³ (heat: Gcal)",
+  "manager.anomalies.previous-mixed": "Previous, m³ (heat: Gcal)",
+  "manager.anomalies.value-mixed": "Submitted, m³ (heat: Gcal)",
+  "account.meter.previous-mixed": "Previous, m³ (heat: Gcal)",
+  "account.meter.current-mixed": "Submitted, m³ (heat: Gcal)",
+  "account.reading.value-heat": "Reading, Gcal ({service}, no. {serial})",
+  "manager.anomalies.accept-heat": "Accept: apt {apartment}, {service}, {month}, {value} Gcal, submitted {time}",
+  "manager.anomalies.reject-heat": "Reject: apt {apartment}, {service}, {month}, {value} Gcal, submitted {time}"
 }

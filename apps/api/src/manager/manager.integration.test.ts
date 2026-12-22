@@ -306,3 +306,22 @@ describe('corrections', () => {
     expect(await snapshot()).toBe(before)
   })
 })
+
+describe('installing a heat meter', () => {
+  const path = `/apartments/${SEED.apartment(3)}/heat-meter`
+  const meter = { serial: 'HEAT-3', initialValue: 0 }
+
+  it('is for the manager of the house, and a parallel repeat installs one', async () => {
+    await expect(stranger.post(path, meter)).resolves.toMatchObject({ status: 403 })
+    const owner = await api.signIn(SEED.user('0001'))
+    await expect(owner.post(path, meter)).resolves.toMatchObject({ status: 403 })
+    const [first, second] = await Promise.all([
+      manager.post(path, meter),
+      manager.post(path, meter),
+    ])
+    expect([first.status, second.status]).toEqual([201, 201])
+    expect(second.body).toEqual(first.body)
+    const other = { serial: 'HEAT-3B', initialValue: 0 }
+    await expect(manager.post(path, other)).resolves.toMatchObject({ status: 409 })
+  })
+})

@@ -16,6 +16,11 @@ export function causes(
   const since = (date: string): boolean => line.month >= monthOf(date)
   switch (correction.kind) {
     case 'reading':
+      // An individual heat meter changes what is left of the house bill for every apartment.
+      if (details.service === 'heat') {
+        const after = details.since === undefined || line.month > details.since
+        return correction.houseId === place.house && service === 'heat' && after
+      }
       // A changed reading shifts the consumption of its month and of the later ones.
       return own && service === details.service && line.month >= month
     case 'heat':

@@ -18,6 +18,7 @@ export async function Anomalies({
   anomalies: Answer<'anomalies'>['anomalies']
 }) {
   const { t, format } = await ui()
+  const heat = anomalies.some((row) => row.service === 'heat')
   return (
     <section aria-labelledby="anomalies-title">
       <h2 id="anomalies-title">{t('manager.anomalies.title')}</h2>
@@ -38,10 +39,10 @@ export async function Anomalies({
                 <th scope="col">{t('manager.detail.service')}</th>
                 <th scope="col">{t('manager.detail.month')}</th>
                 <th scope="col" className="num">
-                  {t('manager.anomalies.previous')}
+                  {t(heat ? 'manager.anomalies.previous-mixed' : 'manager.anomalies.previous')}
                 </th>
                 <th scope="col" className="num">
-                  {t('manager.anomalies.value')}
+                  {t(heat ? 'manager.anomalies.value-mixed' : 'manager.anomalies.value')}
                 </th>
                 <th scope="col">{t('manager.anomalies.submitted')}</th>
                 <th scope="col">{t('manager.anomalies.decision')}</th>
@@ -71,8 +72,8 @@ export async function Anomalies({
                           key={`${decision}-${row.readingId}`}
                           action={decideReading}
                           check={checkDecision}
-                          label={t(button, names)}
-                          submitLabel={t(button, names)}
+                          label={t(row.service === 'heat' ? `${button}-heat` : button, names)}
+                          submitLabel={t(row.service === 'heat' ? `${button}-heat` : button, names)}
                           danger={decision === 'rejected'}
                         >
                           <Hidden name="house" value={houseId} />

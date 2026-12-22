@@ -8,6 +8,7 @@ import {
   appliedCorrections,
   corrections,
   heatReadings,
+  heatShortfalls,
   houseManagers,
   houses,
   periods,
@@ -179,17 +180,23 @@ export async function heatByMonth(db: Db, houseId: string) {
       month: periods.month,
       status: periods.status,
       consumption: heatReadings.consumption,
+      undistributed: heatShortfalls.amount,
     })
     .from(periods)
     .leftJoin(
       heatReadings,
       and(eq(heatReadings.month, periods.month), eq(heatReadings.houseId, houseId)),
     )
+    .leftJoin(
+      heatShortfalls,
+      and(eq(heatShortfalls.month, periods.month), eq(heatShortfalls.houseId, houseId)),
+    )
     .orderBy(desc(periods.month))
-  return rows.map(({ month, status, consumption }) => ({
+  return rows.map(({ month, status, consumption, undistributed }) => ({
     month,
     consumption,
     closed: status === 'closed',
+    ...(undistributed !== null && { undistributed }),
   }))
 }
 

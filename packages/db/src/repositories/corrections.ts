@@ -1,4 +1,4 @@
-import { firstDay } from '@kvartplata/domain'
+import { firstDay , monthOf } from '@kvartplata/domain'
 import { deriveId } from '../ids.ts'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 import type { Db, Tx } from '../client.ts'
@@ -110,6 +110,19 @@ export async function correctReading(
     const [first] = await tx.select().from(periods).orderBy(asc(periods.month)).limit(1)
     const firstMonth = found(first, 'period').month
     if (month < firstMonth) throw new RepositoryError('invalid', 'no period for this month')
+    if (service === 'heat') {
+      const [oldest] = meterChain(chain)
+      if (month < monthOf(found(oldest, 'meter').installedOn)) {
+        throw new RepositoryError('invalid', 'the meter was not installed yet')
+      }
+      // The reading also shares out the months since the one before it, for the whole house.
+      const since = readings
+        .filter((item) => item.status === 'accepted' && item.month < month)
+        .map((item) => item.month)
+        .sort()
+        .at(-1)
+      if (since !== undefined) Object.assign(subject.details, { since })
+    }
     const version =
       1 +
       Math.max(

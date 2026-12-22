@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { localDateSchema, monthSchema } from './dates.ts'
+import { kopiykasSchema } from './money.ts'
 import { idSchema, instantSchema, keySchema, MAX_INT, textSchema, volumeSchema } from './values.ts'
 
 const houseSchema = z.object({ id: idSchema, number: z.int(), address: z.string() })
@@ -64,9 +65,22 @@ export const replaceMeterSchema = z.object({
 })
 export const createdSchema = z.object({ id: idSchema })
 
+export const apartmentParamsSchema = z.object({ apartmentId: idSchema })
+/** An individual heat meter; its values are thousandths of Gcal. */
+export const installHeatMeterSchema = z.object({
+  serial: textSchema(64),
+  initialValue: volumeSchema,
+})
+
 export const heatListSchema = z.object({
   readings: z.array(
-    z.object({ month: monthSchema, consumption: volumeSchema.nullable(), closed: z.boolean() }),
+    z.object({
+      month: monthSchema,
+      consumption: volumeSchema.nullable(),
+      closed: z.boolean(),
+      /** Kopiykas of the house bill that could not be shared, negative when meters exceed it. */
+      undistributed: kopiykasSchema.optional(),
+    }),
   ),
 })
 export const saveHeatSchema = z.object({ month: monthSchema, consumption: volumeSchema })

@@ -7,6 +7,7 @@ import {
   decideReading,
   ensurePeriods,
   heatByMonth,
+  installHeatMeter,
   houseCorrections,
   houseDetails,
   managedHouses,
@@ -93,6 +94,18 @@ export class ManagerController {
     await this.assertRuns(user, { kind: 'meter', id: meterId })
     const now = await this.clock.now()
     return { id: await replaceMeter(this.database.db, { ...body, meterId, now }) }
+  }
+
+  @Endpoint('installHeatMeter')
+  async installHeat(
+    @CurrentUser() user: User,
+    @Param({ schema: ROUTES.installHeatMeter.params }) { apartmentId }: { apartmentId: string },
+    @Body({ schema: ROUTES.installHeatMeter.body })
+    body: { serial: string; initialValue: number },
+  ) {
+    await this.assertRuns(user, { kind: 'apartment', id: apartmentId })
+    const now = await this.clock.now()
+    return { id: await installHeatMeter(this.database.db, { ...body, apartmentId, now }) }
   }
 
   @Endpoint('heatReadings')
