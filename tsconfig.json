@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "experimentalDecorators": true },
-  "include": ["scripts/**/*.ts", "tests/**/*.ts", "*.config.ts", "packages/db/src/testing/global-setup.ts"]
+  "include": ["scripts/**/*.ts", "infra/**/*.ts", "e2e/**/*.ts", "bench/**/*.ts", "tests/**/*.ts", "*.config.ts", "packages/db/src/testing/global-setup.ts"]
 }

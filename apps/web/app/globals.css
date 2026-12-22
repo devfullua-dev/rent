@@ -1,0 +1,55 @@
+:root {
+  --ink: #15201c;
+  --muted: #4a5a53;
+  --paper: #ffffff;
+  --ground: #f3f6f4;
+  --line: #c9d6cf;
+  --accent: #0d5c43;
+  --danger: #9b1c1c;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--ground); }
+a, button.link { color: var(--accent); }
+header.site { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 0.75rem 1.25rem; background: var(--paper); border-bottom: 3px solid var(--accent); }
+header.site nav { display: flex; flex-wrap: wrap; gap: 1rem; flex: 1; }
+header.site form { display: flex; gap: 0.5rem; align-items: center; margin: 0; }
+.brand { font-weight: 700; text-decoration: none; }
+.who { color: var(--muted); }
+main { max-width: 68rem; margin: 0 auto; padding: 1.25rem; }
+h1 { font-size: 1.6rem; margin: 0 0 1rem; }
+h2 { font-size: 1.2rem; margin: 0 0 0.75rem; }
+section, .card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 600; margin-bottom: 0.25rem; }
+th, td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+form { margin: 0 0 1rem; }
+form.inline { display: inline-flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin: 0; }
+.field { display: flex; flex-direction: column; gap: 0.2rem; margin-bottom: 0.75rem; max-width: 24rem; }
+input, select, textarea { font: inherit; color: inherit; background: var(--paper); border: 1px solid #6b7f75; border-radius: 6px; padding: 0.4rem 0.6rem; }
+[aria-invalid='true'] { border: 2px solid var(--danger); }
+.field-error { color: var(--danger); }
+small { color: var(--muted); }
+button { font: inherit; cursor: pointer; border: 1px solid var(--accent); border-radius: 6px; padding: 0.4rem 1rem; background: var(--accent); color: #fff; }
+button.danger { background: var(--danger); border-color: var(--danger); }
+button.link { background: none; border: 0; padding: 0; text-decoration: underline; }
+button:disabled { opacity: 0.6; }
+:focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+.alert { border-left: 4px solid var(--danger); background: #fdf2f2; padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; }
+.notice { border-left: 4px solid var(--accent); background: #e8f4ee; padding: 0.5rem 0.75rem; }
+/* A rejected form outdates the confirmation that is still in the address. */
+main:has([role='alert']) .notice { display: none; }
+.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 0 0.6rem; font-size: 0.875rem; }
+
+/* The receipt is one A4 sheet: no navigation, small type, no broken rows. */
+@page { size: A4; margin: 12mm; }
+@media print {
+  body { background: #fff; font-size: 10.5pt; line-height: 1.35; }
+  header.site, .no-print { display: none !important; }
+  main { max-width: none; margin: 0; padding: 0; }
+  section, .card { border: 0; padding: 0; margin: 0 0 4mm; break-inside: avoid; }
+  th, td { padding: 1mm 2mm; }
+  tr { break-inside: avoid; }
+}

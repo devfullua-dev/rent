@@ -1,0 +1,17 @@
+# For the end-to-end run only: it switches the test clock on. The secret below protects nothing
+# but a throw-away stack on loopback; never use this file for a real one.
+name: kvartplata-e2e
+
+x-clock: &clock
+  CLOCK_OFFSET_ENABLED: "true"
+  CLOCK_SECRET: e2e-only-clock-secret
+
+services:
+  api-1:
+    environment: *clock
+  api-2:
+    environment: *clock
+  worker-1:
+    environment: *clock
+  worker-2:
+    environment: *clock

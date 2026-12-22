@@ -17,6 +17,7 @@ ESLint забороняє експорт за замовчуванням скр�
 - `stryker.config.mjs`
 - `vitest.domain.config.ts`
 - `packages/db/drizzle.config.ts`
+- `playwright.config.ts`
 
 Файли маршрутів Next.js:
 

@@ -15,14 +15,18 @@
     "checks": "node scripts/verify-checks.ts",
     "openapi": "node scripts/generate-openapi.ts",
     "test": "vitest run --coverage",
-    "mutation": "stryker run && node scripts/mutation-score.ts"
+    "mutation": "stryker run && node scripts/mutation-score.ts",
+    "bench": "node bench/main.ts",
+    "e2e": "docker compose -f compose.yaml -f infra/compose.e2e.yaml down --volumes && docker compose -f compose.yaml -f infra/compose.e2e.yaml up --build --wait && playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@kvartplata/api": "workspace:1.0.0",
     "@kvartplata/contracts": "workspace:1.0.0",
     "@kvartplata/db": "workspace:1.0.0",
     "@kvartplata/domain": "workspace:1.0.0",
     "@kvartplata/worker": "workspace:1.0.0",
+    "@playwright/test": "1.66.1",
     "@stryker-mutator/core": "10.2.0",
     "@stryker-mutator/vitest-runner": "10.2.0",
     "@types/node": "24.19.5",

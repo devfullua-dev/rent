@@ -36,6 +36,31 @@ describe('import boundaries', () => {
   })
 })
 
+describe('interface strings', () => {
+  const page = 'apps/web/app/page.tsx'
+
+  it.each([
+    '<p>Hello</p>',
+    "<p>{'Hello'}</p>",
+    '<p>{`Total: ${n}`}</p>',
+    "<p>{n ? 'yes' : t('no')}</p>",
+    "<p>{n && 'yes'}</p>",
+    '<input aria-label="Name" />',
+    "<input placeholder={'Name'} />",
+    '<Field label="Name" />',
+  ])('rejects %s', async (element) => {
+    const code = `export default function A({ n, t }) { return ${element} }`
+    expect(await rulesFor(page, code)).toContain('local/no-jsx-strings')
+  })
+
+  it('allows dictionary calls, values and technical attributes', async () => {
+    const code = `export default function A({ n, t }) {
+      return <p className="note" role="status">{t('a.b')} {n}{' '}{n === 'open' && t('a.c')}<Field title="a.d" /><input aria-label={t(n ? 'x' : 'y')} /></p>
+    }`
+    expect(await rulesFor(page, code)).not.toContain('local/no-jsx-strings')
+  })
+})
+
 describe('banned syntax', () => {
   it.each([
     'export const a = new Date()',

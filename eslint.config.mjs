@@ -3,6 +3,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import { parseExceptions } from './scripts/lint/default-export-exceptions.ts'
 import { noCrossPackageRelative } from './scripts/lint/no-cross-package-relative.ts'
+import { noJsxStrings } from './scripts/lint/no-jsx-strings.ts'
 
 const defaultExportFiles = parseExceptions(
   readFileSync(new URL('docs/adr/0002-default-export-exceptions.md', import.meta.url), 'utf8'),
@@ -90,7 +91,14 @@ export default tseslint.config(
       },
     },
     linterOptions: { noInlineConfig: true },
-    plugins: { local: { rules: { 'no-cross-package-relative': noCrossPackageRelative } } },
+    plugins: {
+      local: {
+        rules: {
+          'no-cross-package-relative': noCrossPackageRelative,
+          'no-jsx-strings': noJsxStrings,
+        },
+      },
+    },
     rules: {
       'local/no-cross-package-relative': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
@@ -108,6 +116,7 @@ export default tseslint.config(
   {
     files: ['apps/web/**'],
     rules: {
+      'local/no-jsx-strings': 'error',
       'no-restricted-imports': forbidImports(
         '^@kvartplata/(db|domain|api|worker)(/|$)',
         'web talks to the API and imports only contracts.',
