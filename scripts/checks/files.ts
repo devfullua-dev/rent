@@ -4,7 +4,8 @@ import { matchesGlob } from 'node:path'
 const ALLOWED = [
   // root
   '{package.json,pnpm-workspace.yaml,pnpm-lock.yaml,README.md,.gitignore,.gitattributes}',
-  '{tsconfig.json,tsconfig.base.json,eslint.config.mjs,vitest.config.ts,stryker.config.mjs}',
+  '{tsconfig.json,tsconfig.base.json,eslint.config.mjs,stryker.config.mjs}',
+  '{vitest.config.ts,vitest.domain.config.ts}',
   'docs/test-assignment-32.md',
   'docs/test-changes.md',
   'docs/adr/[0-9][0-9][0-9][0-9]-*.md',
@@ -15,10 +16,16 @@ const ALLOWED = [
   'packages/{contracts,domain,db}/{package.json,tsconfig.json}',
   'packages/{contracts,domain,db}/src/**/*.ts',
   'packages/contracts/openapi.json',
+  'packages/db/drizzle.config.ts',
+  'packages/db/src/seed/statement-sample.csv',
+  'packages/db/src/sql/migrations/*.sql',
+  'packages/db/src/sql/migrations/meta/{_journal.json,*_snapshot.json}',
 ]
 
 // Names fixed by a tool or a convention, exempt from kebab-case.
 const FIXED_NAMES = /^(README\.md|Dockerfile)$/
+// drizzle-kit names its own files.
+const GENERATED = 'packages/db/src/sql/migrations/'
 // `[house]` and `(group)` are Next.js route segments.
 const KEBAB = /^(\.?[a-z0-9]+([.-][a-z0-9]+)*|\[[a-z]+\]|\([a-z]+\))$/
 
@@ -28,7 +35,8 @@ export function checkFiles(files: string[]): string[] {
     if (!ALLOWED.some((pattern) => matchesGlob(file, pattern))) {
       problems.push(`${file}: not in the list of allowed paths`)
     }
-    if (!file.split('/').every((part) => KEBAB.test(part) || FIXED_NAMES.test(part))) {
+    const kebab = file.split('/').every((part) => KEBAB.test(part) || FIXED_NAMES.test(part))
+    if (!file.startsWith(GENERATED) && !kebab) {
       problems.push(`${file}: name is not kebab-case`)
     }
   }

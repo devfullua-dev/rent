@@ -7,6 +7,7 @@ import { checkHistory } from './checks/history.ts'
 import { checkMessages } from './checks/messages.ts'
 import { checkMigrations } from './checks/migrations.ts'
 import { checkOpenApi } from './checks/openapi.ts'
+import { checkRawSql } from './checks/raw-sql.ts'
 import { checkTestChanges } from './checks/test-changes.ts'
 import { checkVersions } from './checks/versions.ts'
 import { changes, commits, projectFiles } from './lib/git.ts'
@@ -22,10 +23,13 @@ const manifests = files
   .filter((file) => file.endsWith('package.json'))
   .map((path) => ({ path, json: json(path) }))
 
+const sources = files.map((path) => ({ path, text: read(path) }))
+
 const results: Record<string, string[]> = {
   versions: checkVersions(manifests, files),
   files: checkFiles(files),
-  forbidden: checkForbidden(files.map((path) => ({ path, text: read(path) }))),
+  forbidden: checkForbidden(sources),
+  'raw-sql': checkRawSql(sources),
   messages: checkMessages(json('apps/web/messages/uk.json'), json('apps/web/messages/en.json')),
   openapi: checkOpenApi(read('packages/contracts/openapi.json'), renderOpenApi()),
   migrations: checkMigrations(history),

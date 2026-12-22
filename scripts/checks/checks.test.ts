@@ -9,6 +9,7 @@ import { checkHistory } from './history.ts'
 import { checkMessages } from './messages.ts'
 import { checkMigrations } from './migrations.ts'
 import { checkOpenApi } from './openapi.ts'
+import { checkRawSql } from './raw-sql.ts'
 import { checkTestChanges } from './test-changes.ts'
 import { checkVersions } from './versions.ts'
 
@@ -56,6 +57,45 @@ describe('checkFiles', () => {
 
   it('accepts project files', () => {
     expect(checkFiles(['README.md', 'packages/domain/src/kyiv-time.ts'])).toEqual([])
+  })
+})
+
+describe('checkFiles for the database package', () => {
+  it('accepts the names drizzle-kit gives and no other file there', () => {
+    const migrations = 'packages/db/src/sql/migrations'
+    expect(checkFiles([`${migrations}/0000_init.sql`, `${migrations}/meta/_journal.json`])).toEqual(
+      [],
+    )
+    expect(checkFiles([`${migrations}/notes.md`])).toHaveLength(1)
+    expect(checkFiles(['packages/db/src/dump.sql'])).toHaveLength(1)
+  })
+})
+
+describe('checkRawSql', () => {
+  const run = (path: string, text: string): string[] => checkRawSql([{ path, text }])
+
+  it.each([
+    "import { eq, sql } from 'drizzle-orm'",
+    "import {\n  sql,\n} from 'drizzle-orm'",
+    "import { sql } from 'drizzle-orm/pg-core'",
+    'await db.execute(statement)',
+    "await client.query('select 1')",
+    'await client.unsafe(text)',
+  ])('rejects %s outside of the sql folder', (text) => {
+    expect(run('packages/db/src/repositories/a.ts', text)).toHaveLength(1)
+    expect(run('apps/api/src/a.ts', text)).toHaveLength(1)
+  })
+
+  it('rejects a stray SQL file and a file of the sql folder without a reason', () => {
+    expect(run('packages/db/src/a.sql', '-- why\nselect 1')).toHaveLength(1)
+    expect(run('packages/db/src/sql/a.sql', 'select 1')).toHaveLength(1)
+    expect(run('packages/db/src/sql/a.sql', '-- why\nselect 1')).toEqual([])
+    expect(run('packages/db/src/sql/a.ts', '/** why */\nawait db.execute(x)')).toEqual([])
+  })
+
+  it('leaves ordinary queries and scripts alone', () => {
+    expect(run('packages/db/src/a.ts', "import { eq } from 'drizzle-orm'\ndb.query.users")).toEqual([])
+    expect(run('scripts/a.ts', 'db.execute(x)')).toEqual([])
   })
 })
 
